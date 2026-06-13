@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meç AI – Kur'an Tecvid Asistanı</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#0a1a10;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.name{font-size:24px;font-weight:500;color:#e8f5ee;text-align:center;letter-spacing:1px;margin-bottom:4px}
+.sub{font-size:13px;color:rgba(232,245,238,0.5);text-align:center;margin-bottom:36px}
+.orb-wrap{position:relative;display:flex;flex-direction:column;align-items:center;margin-bottom:32px}
+.orb{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 38% 34%, rgba(255,255,255,0.15) 0%, transparent 55%), linear-gradient(145deg,#1a7a4a,#0d3d24);border:1.5px solid rgba(255,255,255,0.1);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform 0.2s;position:relative}
+.orb:hover{transform:scale(1.04)}
+.orb.listening{animation:pulse 1.2s ease-in-out infinite}
+.orb.speaking{animation:glow 0.5s ease-in-out infinite alternate}
+.orb.thinking{animation:spin-glow 2s linear infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(26,122,74,0.5)}50%{box-shadow:0 0 0 28px rgba(26,122,74,0.07),0 0 0 14px rgba(26,122,74,0.15)}}
+@keyframes glow{from{box-shadow:0 0 8px 4px rgba(26,122,74,0.3)}to{box-shadow:0 0 32px 16px rgba(26,122,74,0.15)}}
+@keyframes spin-glow{0%{box-shadow:0 0 12px 4px rgba(26,122,74,0.4)}50%{box-shadow:0 0 24px 10px rgba(26,122,74,0.15)}100%{box-shadow:0 0 12px 4px rgba(26,122,74,0.4)}}
+.wave{display:flex;align-items:center;gap:4px;height:36px}
+.bar{width:4px;border-radius:3px;background:rgba(255,255,255,0.8);height:8px;transition:height 0.1s}
+.listening .bar{animation:lwave 0.45s ease-in-out infinite alternate}
+.listening .bar:nth-child(2){animation-delay:.08s}
+.listening .bar:nth-child(3){animation-delay:.16s}
+.listening .bar:nth-child(4){animation-delay:.08s}
+.listening .bar:nth-child(5){animation-delay:0s}
+@keyframes lwave{from{height:5px}to{height:20px}}
+.speaking .bar{animation:swave 0.4s ease-in-out infinite alternate}
+.speaking .bar:nth-child(2){animation-delay:.07s}
+.speaking .bar:nth-child(3){animation-delay:.14s}
+.speaking .bar:nth-child(4){animation-delay:.21s}
+.speaking .bar:nth-child(5){animation-delay:.28s}
+@keyframes swave{from{height:4px}to{height:28px}}
+.status{font-size:13px;color:rgba(232,245,238,0.6);margin-top:14px;min-height:18px;text-align:center}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+.pill{padding:6px 16px;border-radius:99px;font-size:12px;font-weight:500;border:1px solid rgba(255,255,255,0.12);background:transparent;cursor:pointer;color:rgba(232,245,238,0.6);transition:all 0.15s}
+.pill:hover{background:rgba(255,255,255,0.06)}
+.pill.active{background:#1a5c3a;color:#e8f5ee;border-color:#1a7a4a}
+.bubbles{width:100%;max-width:480px;display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;margin-bottom:20px;padding:0 4px}
+.bubbles::-webkit-scrollbar{width:4px}
+.bubbles::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+.bubble{padding:11px 16px;border-radius:20px;font-size:14px;line-height:1.6;max-width:88%;white-space:pre-wrap}
+.bubble.ai{background:rgba(26,92,58,0.7);color:#d4f0e0;align-self:flex-start;border-bottom-left-radius:5px;border:1px solid rgba(26,122,74,0.3)}
+.bubble.user{background:rgba(255,255,255,0.08);color:#e8f5ee;align-self:flex-end;border-bottom-right-radius:5px;border:1px solid rgba(255,255,255,0.1)}
+.bubble.sys{font-size:11px;color:rgba(232,245,238,0.35);text-align:center;align-self:center;background:transparent;border:none;padding:2px 0}
+.controls{display:flex;gap:10px;align-items:center;width:100%;max-width:480px}
+.mic-btn{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;color:rgba(232,245,238,0.7);transition:all 0.15s;flex-shrink:0}
+.mic-btn:hover{background:rgba(255,255,255,0.12);color:#e8f5ee}
+.mic-btn.active{background:#1a5c3a;border-color:#1a7a4a;color:#e8f5ee}
+.txt-inp{flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:23px;padding:12px 18px;font-size:14px;color:#e8f5ee;font-family:'Inter',sans-serif;outline:none}
+.txt-inp::placeholder{color:rgba(232,245,238,0.35)}
+.txt-inp:focus{border-color:rgba(26,122,74,0.8);background:rgba(255,255,255,0.08)}
+.send-btn{width:46px;height:46px;border-radius:50%;background:#1a5c3a;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:#e8f5ee;flex-shrink:0;transition:transform 0.15s}
+.send-btn:hover{transform:scale(1.08);background:#1a7a4a}
+svg.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+
+<div class="name">Meç AI</div>
+<div class="sub">Kur'an Tecvid Asistanı</div>
+
+<div class="orb-wrap">
+  <div class="orb" id="orb" onclick="toggleListen()">
+    <div class="wave" id="wave">
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    </div>
+  </div>
+  <div class="status" id="status">Konuşmak için tıkla</div>
+</div>
+
+<div class="pills">
+  <button class="pill active" onclick="setMode('genel','Genel')" id="p-genel">Genel</button>
+  <button class="pill" onclick="setMode('ezber','Ezber')" id="p-ezber">Ezber</button>
+  <button class="pill" onclick="setMode('okuma','Okuma Kontrol')" id="p-okuma">Okuma Kontrol</button>
+  <button class="pill" onclick="setMode('tecvid','Tecvid')" id="p-tecvid">Tecvid</button>
+</div>
+
+<div class="bubbles" id="bubbles">
+  <div class="bubble ai">Selam! Ben Meç AI. Kur'an okuman ve ezberinde sana yardımcı olmak için buradayım. Orbu tıklayıp sesle konuşabilir ya da yazabilirsin.</div>
+</div>
+
+<div class="controls">
+  <button class="mic-btn" id="mic-btn" onclick="toggleListen()" title="Sesli konuş">
+    <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+  </button>
+  <input class="txt-inp" id="txt-inp" placeholder="Yaz veya sesle konuş..." onkeydown="if(event.key==='Enter')sendText()" />
+  <button class="send-btn" onclick="sendText()">
+    <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+  </button>
+</div>
+
+<script>
+// ÖNEMLİ: Kendi OpenAI API anahtarınızı buraya yapıştırın
+const API_KEY = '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';
+
+const PROMPTS = {
+  genel: `Sen Meç AI, Kur'an tecvid uzmanı bir sesli asistansın. Sıcak ve teşvik edici bir tona sahipsin. Kısa ve doğal konuş, sanki yüz yüze sohbet ediyorsun. Türkçe konuş. Tecvid kuralları, sure anlamları, makamlar ve Kur'an hafızlığı konularında yardım et.`,
+  ezber: `Sen Meç AI, ezber koçusun. Kullanıcının sure ve ayet ezberlemesine yardım ediyorsun. Tekrarlama teknikleri, sure bağlamı, pratik tavsiyeler ver. Kısa ve motive edici konuş. Türkçe.`,
+  okuma: `Sen Meç AI, tecvid kontrolcüsüsün. Kullanıcı okuduğu ayeti söylediğinde tecvid hatalarını nazikçe belirt: med, idğam, ihfa, izhar, kalkale, gunne vb. Kısa ve yapıcı ol. Türkçe.`,
+  tecvid: `Sen Meç AI, tecvid hocasısın. Tecvid kurallarını anlaşılır şekilde açıkla: med çeşitleri, mahreçler, idğam, ihfa, iklap, izhar. Örnekler ver. Kısa tut. Türkçe.`
+};
+
+let mode = 'genel';
+let history = [];
+let isListening = false;
+let isSpeaking = false;
+let recognition = null;
+
+const orb = document.getElementById('orb');
+const statusEl = document.getElementById('status');
+const bubblesEl = document.getElementById('bubbles');
+const micBtn = document.getElementById('mic-btn');
+
+function setOrb(state) {
+  orb.className = 'orb' + (state ? ' ' + state : '');
+  if (state === 'listening') { statusEl.textContent = 'Dinliyorum...'; micBtn.classList.add('active'); }
+  else if (state === 'speaking') { statusEl.textContent = 'Konuşuyor...'; micBtn.classList.remove('active'); }
+  else if (state === 'thinking') { statusEl.textContent = 'Düşünüyor...'; micBtn.classList.remove('active'); }
+  else { statusEl.textContent = 'Konuşmak için tıkla'; micBtn.classList.remove('active'); }
+}
+
+function addBubble(type, text) {
+  const d = document.createElement('div');
+  d.className = 'bubble ' + type;
+  d.textContent = type === 'sys' ? '— ' + text + ' —' : text;
+  bubblesEl.appendChild(d);
+  bubblesEl.scrollTop = bubblesEl.scrollHeight;
+}
+
+function setMode(m, label) {
+  mode = m;
+  history = [];
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  document.getElementById('p-' + m).classList.add('active');
+  addBubble('sys', label + ' modu aktif');
+}
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'tr-TR'; u.rate = 0.95;
+  const voices = speechSynthesis.getVoices();
+  const tr = voices.find(v => v.lang.startsWith('tr'));
+  if (tr) u.voice = tr;
+  setOrb('speaking'); isSpeaking = true;
+  u.onend = u.onerror = () => { isSpeaking = false; setOrb(''); };
+  speechSynthesis.speak(u);
+}
+
+async function sendToAI(text) {
+  history.push({ role: 'user', content: text });
+  setOrb('thinking');
+  try {
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + API_KEY },
+      body: JSON.stringify({
+        model: 'gpt-4o',
+        messages: [{ role: 'system', content: PROMPTS[mode] }, ...history.slice(-10)],
+        max_tokens: 300
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const reply = data.choices[0].message.content;
+    history.push({ role: 'assistant', content: reply });
+    addBubble('ai', reply);
+    speak(reply);
+  } catch (e) {
+    setOrb('');
+    addBubble('ai', 'Hata: ' + e.message);
+  }
+}
+
+function toggleListen() {
+  if (isSpeaking) { speechSynthesis.cancel(); isSpeaking = false; setOrb(''); return; }
+  if (isListening) { if (recognition) recognition.stop(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { addBubble('ai', 'Sesli tanıma için Chrome gerekiyor. Yazarak da kullanabilirsin.'); return; }
+  recognition = new SR();
+  recognition.lang = 'tr-TR';
+  recognition.onstart = () => { isListening = true; setOrb('listening'); };
+  recognition.onresult = e => {
+    const txt = e.results[0][0].transcript;
+    addBubble('user', txt);
+    isListening = false;
+    sendToAI(txt);
+  };
+  recognition.onerror = recognition.onend = () => { isListening = false; if (!isSpeaking) setOrb(''); };
+  recognition.start();
+}
+
+function sendText() {
+  const inp = document.getElementById('txt-inp');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  addBubble('user', txt);
+  sendToAI(txt);
+}
+</script>
+</body>
+</html>
